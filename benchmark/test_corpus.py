@@ -78,6 +78,13 @@ class CorpusTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No unambiguous"):
             self.load(row, other)
 
+    def test_integer_amounts_are_not_rounded_through_a_float(self):
+        row = process(1)
+        for amount in (2**53 + 1, 10**320):
+            with self.subTest(amount=amount):
+                row["awards"][0]["value"]["amount"] = amount
+                self.assertEqual(self.load(row)[0].amount, str(amount))
+
     def test_bad_award_values(self):
         for amount in [0, -1, True, "12", float("inf"), float("nan"), None]:
             row = process(1)

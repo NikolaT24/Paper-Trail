@@ -187,6 +187,34 @@ test("a threshold is not the size of the discrepancy, and ordering is not delive
     assert.deepEqual(ask(query).citations, ["INV-204", "GR-118"], query);
 });
 
+test("arrival deadlines and invoice self-comparisons are outside the evidence", () => {
+  for (const query of [
+    "Did the two extra units arrive by 2?",
+    "Did the extra items arrive at two?",
+    "Did the two extra units arrive by 2 at the warehouse?",
+    "Were the two extra units delivered by us?",
+    "Did the invoice exceed its total by €49?",
+    "Is the invoice €49 higher than its cost?",
+  ]) {
+    for (const mode of ["keyword", "hybrid"]) {
+      const result = ask(query, { mode });
+      assert.equal(result.intent, "unknown", query);
+      assert.deepEqual(result.citations, [], query);
+    }
+  }
+  for (const query of [
+    "Were there two extra units delivered?",
+    "Did we receive all 14 units from PO-1042?",
+    "Were the two extra units delivered to us?",
+    "Did the 2 additional items arrive at the warehouse?",
+  ])
+    assert.deepEqual(ask(query).citations, ["INV-204", "GR-118"], query);
+  assert.equal(
+    ask("Did we receive all 14 units from PO-1041?").status,
+    "insufficient",
+  );
+});
+
 test("the dock count proves receipt of goods, not documents, billing or transport details", () => {
   for (const query of [
     "Did we receive the invoice for the two extra units?",

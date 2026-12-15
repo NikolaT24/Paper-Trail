@@ -309,7 +309,7 @@ const commonQuestionWords = new Set(
 );
 const deliveryContext = new Set(
   evidenceWords(
-    "dock warehouse physically shipment count final billed bill invoice those " +
+    "dock warehouse physically shipment count final billed bill invoice those there us " +
       "ankunft lager lagerhaus tatsachlich berechneten berechnet rechnung wie auch " +
       "склад склада фактурирани фактурираните фактурата",
   ),
@@ -390,7 +390,7 @@ function questionIntent(text: string): EvidenceIntent {
     .normalize("NFKC")
     .replace(/[?!."”’“»«]+\s*$/u, "")
     .replace(
-      /\s+(?:(?:for|on)\s+(?:order\s+)?|für\s+(?:(?:die\s+)?bestellung\s+)?)PO[-‐‑– ]?1042(?=\s*(?:(?:geliefert|angekommen|eingetroffen|erhalten)\s*)?$)/iu,
+      /\s+(?:(?:for|on|from)\s+(?:order\s+)?|für\s+(?:(?:die\s+)?bestellung\s+)?)PO[-‐‑– ]?1042(?=\s*(?:(?:geliefert|angekommen|eingetroffen|erhalten)\s*)?$)/iu,
       "",
     )
     .replace(/\bINV[-‐‑– ]?204\b(\s*[:,])?/giu, (_, label) =>
@@ -479,6 +479,13 @@ function questionIntent(text: string): EvidenceIntent {
     // The dock count establishes how many arrived, not how they travelled.
     if (/\b(?:how(?! many\b)|wie(?! viele\b))\b/.test(comparison))
       return "unknown";
+    // The final count records a quantity. An arrival deadline or the
+    // identity of the sender is a different claim.
+    if (
+      /\b(?:at|by|from) (?:two|2)\b/.test(comparison) ||
+      /\bus\b/.test(comparison.replace(/\bto us\b/g, ""))
+    )
+      return "unknown";
     // “Did we get billed?” and charges for delivery concern billing.
     if (
       /\b(?:get|got) (?:actually |really )?billed\b/.test(comparison) ||
@@ -506,7 +513,12 @@ function questionIntent(text: string): EvidenceIntent {
     const subject = words.find(
       (word) => orderTerms.has(word) || billTerms.has(word),
     );
-    if (subject && orderTerms.has(subject) && has(increaseTerms))
+    if (
+      (subject && orderTerms.has(subject) && has(increaseTerms)) ||
+      /\b(?:than|above|exceed(?:s|ed)?) its (?:total|amount|cost)\b/.test(
+        comparison,
+      )
+    )
       return "unknown";
     if (
       /\b(?:than|als|above|uber|exceed(?:s|ed)?)\b.*\b(?:invoice|bill|billed|rechnung|rechnungsbetrag)\b/.test(

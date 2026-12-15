@@ -71,7 +71,8 @@ def _candidate(row: dict) -> tuple[Award, tuple[str, ...]] | None:
         return None
     if isinstance(amount, Decimal) and (not amount.is_finite() or abs(amount.adjusted()) > 100):
         return None
-    price = format(amount, "f")
+    # Fixed-point formatting of an int would first convert it to float.
+    price = str(amount) if isinstance(amount, int) else format(amount, "f")
     if "." in price:
         price = price.rstrip("0").rstrip(".")
 
