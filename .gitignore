@@ -16,3 +16,8 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Keep registry data, per-query traces and scratch outputs local.
+benchmark/data/
+*.jsonl
+benchmark/reproduced.json
