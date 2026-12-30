@@ -1,0 +1,22 @@
+{
+  "name": "Paper Trail · Evidence and retrieval",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": { "version": "24" }
+  },
+  "postCreateCommand": "python3 -m venv .venv && .venv/bin/python -m pip install --only-binary=:all: -r benchmark/requirements.txt",
+  "forwardPorts": [4174],
+  "portsAttributes": {
+    "4174": { "label": "Paper Trail", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md", "benchmark/examples.json", "benchmark/retrieval.py", "src/evidence/model.ts"]
+    },
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python"
+      }
+    }
+  }
+}

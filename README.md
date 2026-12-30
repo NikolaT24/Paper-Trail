@@ -37,6 +37,12 @@ The TypeScript investigator answers English and German procurement questions usi
 
 The **€49 difference** is a separate question. The order and invoice establish it before the warehouse count arrives. Two additional units at €24.50 explain the full amount. [Inspect the calculation](https://nikolatopalov.com/work/paper-trail/?compare=variance-before&replay=en-hybrid#demo).
 
+## Run in Codespaces
+
+[Open Paper Trail in Codespaces](https://codespaces.new/NikolaT24/Paper-Trail). Run `npm run demo` to see the answer change when the signed receipt appears and disappear when you withhold it. Run `npm start` and open port **4174** in **Ports** for the decision explorer.
+
+The workspace provides Node.js 24 and Python 3.12. Once setup has installed the pinned packages in `.venv`, run `.venv/bin/python -B -m unittest discover -s benchmark` for the offline retrieval tests. The [full benchmark](benchmark/#reproduce-the-scores) downloads the public archive only when you request it.
+
 ## Run locally
 
 Use **Node.js 24.3 or later**. The first two commands use built-in Node modules and require no API key or package installation.
