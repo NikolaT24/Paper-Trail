@@ -1,5 +1,7 @@
 # Paper Trail
 
+[![Paper Trail invoice and reference tests](https://github.com/NikolaT24/Paper-Trail/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/NikolaT24/Paper-Trail/actions/workflows/test.yml) [![UK procurement retrieval tests](https://github.com/NikolaT24/Paper-Trail/actions/workflows/retrieval.yml/badge.svg?branch=main&event=push)](https://github.com/NikolaT24/Paper-Trail/actions/workflows/retrieval.yml)
+
 **Can you trace a procurement decision back to the right document?** I built a search benchmark on UK public awards and a bilingual invoice investigator that shows when the evidence is insufficient.
 
 [Try the award search examples](https://nikolatopalov.com/work/paper-trail/#contracts) · [Reproduce the search benchmark](benchmark/) · [Investigate an invoice](https://nikolatopalov.com/work/paper-trail/#demo) · [Deutsch](https://nikolatopalov.com/de/work/paper-trail/#contracts) · [License and reuse](#license-and-reuse)
