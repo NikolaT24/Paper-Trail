@@ -85,18 +85,28 @@ The [answer key](src/evidence/evaluation.ts) covers **five questions with two re
 
 [Compare 24 bilingual searches](https://nikolatopalov.com/work/paper-trail/#translation) · [Inspect evaluation tests](tests/evidence-evaluation.test.mjs) · [Review the SQLite checks](tests/evidence-sqlite.test.mjs)
 
-## Invoice holdout on 28 other orders
+## Invoice retrieval on new orders
 
-Run `npm run benchmark:invoice` to test synthetic transactions with conflicting
-records, partial shipments, duplicate invoices, credit notes and missing evidence.
-Keyword and hybrid each returned **27/28 exact findings**, including **15/15
-correct abstentions**. Each retrieved **29/33** required documents in the top
-three. Both missed PO-933 when messages displaced a required document.
+Support messages can repeat a question almost word for word. On PO-933 they
+pushed a required record out of the first four hits. The investigator now
+reserves room for matching, positive-scoring documents when a necessary
+document type would otherwise be displaced. Both methods recovered the
+**€18.60** difference with the original order and invoice.
 
-Run `npm run invoice --silent < docs/invoice-example.json` to try a different
-order locally. The [invoice report and input contract](invoice-benchmark/)
-explain the independent answer key and limitations. These scores are separate
-from the UK public award retrieval results.
+| Fresh synthetic transactions | Score alone | Scoped selection | Required abstentions |
+| --- | ---: | ---: | ---: |
+| Keyword | 19/32 | 30/32 | 12/12 |
+| Hybrid | 20/32 | 31/32 | 12/12 |
+
+These 32 transactions were specified after the selection rule was frozen.
+The earlier 28 cases now serve as regressions. Both methods pass 28/28.
+The [invoice report](invoice-benchmark/) covers misses, evidence recall,
+and the limits of synthetic testing. The UK title benchmark is separate.
+
+```sh
+npm run invoice --silent < docs/invoice-example.json
+npm run benchmark:compare
+```
 
 ## Related experiments
 

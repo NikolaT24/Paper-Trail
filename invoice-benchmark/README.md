@@ -1,4 +1,4 @@
-# Invoice holdout v1
+# Invoice retrieval under competing evidence
 
 Run from the repository root with Node.js 24.3 or later. These commands use local
 files and the built-in Node runtime. No database or model endpoint is needed.
@@ -6,11 +6,54 @@ files and the built-in Node runtime. No database or model endpoint is needed.
 ```sh
 npm run invoice --silent < docs/invoice-example.json
 npm run benchmark:invoice
-npm run benchmark:invoice --silent -- --json > invoice-results.json
+npm run benchmark:compare
+npm run benchmark:compare --silent -- --json > invoice-results.json
 npm test
 ```
 
-## What was measured
+## Fresh transaction test
+
+I froze the retrieval change before specifying [32 new orders](fresh.mjs) and
+their [literal answers and minimal citations](fresh-gold.mjs). No new order
+appears in the demo or the first 28 cases. The new ledgers mix zero to twelve
+distractors, including plausible invoices on other lines and orders. There
+are 20 answerable cases and 12 that require abstention. Cases include split
+deliveries, disputed counts, duplicate invoices, credits, omitted documents
+and a future invoice. This is a deliberately difficult synthetic sample with
+repeated templates, not an estimate of field accuracy.
+
+| Method | Selection | Exact | Answerable | Correct abstentions | Recall at 3 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Keyword | Score | 19/32 | 7/20 | 12/12 | 16/52 |
+| Keyword | Scoped | 30/32 | 18/20 | 12/12 | 45/52 |
+| Hybrid | Score | 20/32 | 8/20 | 12/12 | 20/52 |
+| Hybrid | Scoped | 31/32 | 19/20 | 12/12 | 47/52 |
+
+**What still fails.** BUY-1108 needs an invoice and four signed installments.
+Both policies abstain because only four passages can be cited. BUY-9427 has
+the title “Faktura” and no matching English invoice terms. Keyword search
+misses it. Concept matching recovers it. No labels were dropped or adjusted.
+
+**How selection works.** The default scoped policy keeps the score ranking
+when every positive-scoring authority for the question and line is already
+in the first four. Otherwise it takes the highest-scoring scoped authorities
+first, then fills remaining places from the other hits. Within each group the
+original similarity order is preserved. Scores stay unchanged, so displayed
+scores may no longer be descending. Eligibility uses document kind, order,
+line, SKU and shipment. No numeric answer, expected citation or test key
+enters selection. The same proof checks apply to both policies.
+
+The [paired runner](compare.mjs) compares the old score-only window and the
+new window on identical inputs. Its baseline matched the previous patch on
+both sets, case for case. The [measured summary](summary.json) is checked by
+the test suite. Use the JSON command above for every ranked ID and finding.
+The UK award search has a separate dataset and no shared score.
+
+## Earlier 28 orders, now regression tests
+
+Both scoped modes now pass **28/28** with **31/33** required documents in
+the first three. For PO-933, both cite P7 and H2 and compute EUR 43.40 minus
+EUR 24.80. The following table preserves the original **score-only** run.
 
 One question per synthetic transaction, 28 distinct target orders. Both retrieval
 methods see the same inputs. Each call goes through question parsing, time and

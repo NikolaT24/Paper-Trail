@@ -1,3 +1,8 @@
+import { compareInvoices, summaries } from "../invoice-benchmark/compare.mjs";
+import { fresh } from "../invoice-benchmark/fresh.mjs";
+import { freshGold } from "../invoice-benchmark/fresh-gold.mjs";
+import published from "../invoice-benchmark/summary.json" with { type: "json" };
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { investigateInvoice, evidenceSources } from "../src/evidence/model.ts";
@@ -80,6 +85,43 @@ test("bad findings, extra citations and blanket abstention cannot pass as correc
     for (const { summary } of Object.values(report.modes)) {
       assert.equal(summary.correctSupported, 0);
       assert.equal(summary.exact, summary.unanswerable);
+    }
+  }
+});
+
+test("paired invoice measurements are reproducible and use disjoint targets", () => {
+  const prior = new Set(
+    [...transactions.flatMap((r) => r.sources), ...evidenceSources].map(
+      (r) => r.orderId,
+    ),
+  );
+  for (const { key, scope, sources, asOf, omit } of fresh) {
+    assert.ok(!prior.has(scope.orderId));
+    const [, ids = []] = freshGold[key];
+    assert.equal(ids.length, new Set(ids).size);
+    for (const id of ids) {
+      assert.equal(
+        sources.filter(
+          (s) =>
+            s.id === id &&
+            s.orderId === scope.orderId &&
+            s.at <= asOf &&
+            s.id !== omit,
+        ).length,
+        1,
+      );
+    }
+  }
+  const paired = compareInvoices();
+  assert.deepEqual(summaries(paired), published);
+  for (const { score, scoped } of Object.values(paired)) {
+    for (const mode of ["keyword", "hybrid"]) {
+      const after = scoped[mode];
+      assert.equal(after.summary.falseSupport, 0);
+      assert.ok(after.cases.every((r) => r.evidenceOK));
+      assert.ok(
+        after.cases.every((r, i) => r.pass || !score[mode].cases[i].pass),
+      );
     }
   }
 });
