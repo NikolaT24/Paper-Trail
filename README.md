@@ -27,7 +27,7 @@ The reranker fixed 126 mistakes and introduced 19. I also tested a rule that fla
 
 [![At 10:00 UTC, PO-1042 authorizes 12 units and INV-204 bills 14. The receipt for 14 belongs to PO-1041. Open the interactive case.](docs/order-at-1000.svg)](https://nikolatopalov.com/work/paper-trail/?compare=delivery-before&replay=en-hybrid#demo)
 
-The TypeScript investigator answers English and German procurement questions using six synthetic records. Public awards alone cannot establish delivery or payment. Change the time or withhold a document to see which conclusions the remaining evidence supports.
+The TypeScript demo answers English and German procurement questions using six synthetic records. Public awards alone cannot establish delivery or payment. Change the time or withhold a document to see which conclusions the remaining evidence supports.
 
 ## Replay the case
 
@@ -81,9 +81,22 @@ The final command returns `insufficient` with `modelCalled: false`. See the [tec
 | Keyword | 12/12 | 10/10 |
 | Hybrid | 12/12 | 10/10 |
 
-The [answer key](src/evidence/evaluation.ts) covers **five questions with two required sources each** and **seven that require abstention**. Passing requires the expected status, answer and exact citation set. These are regression checks on one synthetic order. Performance on unseen orders and real model output remains unmeasured.
+The [answer key](src/evidence/evaluation.ts) covers **five questions with two required sources each** and **seven that require abstention**. Passing requires the expected status, answer and exact citation set. These are regression checks on one synthetic order. The separate invoice holdout below uses other orders. Real model output remains unmeasured.
 
 [Compare 24 bilingual searches](https://nikolatopalov.com/work/paper-trail/#translation) · [Inspect evaluation tests](tests/evidence-evaluation.test.mjs) · [Review the SQLite checks](tests/evidence-sqlite.test.mjs)
+
+## Invoice holdout on 28 other orders
+
+Run `npm run benchmark:invoice` to test synthetic transactions with conflicting
+records, partial shipments, duplicate invoices, credit notes and missing evidence.
+Keyword and hybrid each returned **27/28 exact findings**, including **15/15
+correct abstentions**. Each retrieved **29/33** required documents in the top
+three. Both missed PO-933 when messages displaced a required document.
+
+Run `npm run invoice --silent < docs/invoice-example.json` to try a different
+order locally. The [invoice report and input contract](invoice-benchmark/)
+explain the independent answer key and limitations. These scores are separate
+from the UK public award retrieval results.
 
 ## Related experiments
 
