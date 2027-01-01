@@ -14,8 +14,13 @@ test("the invoice holdout is disjoint and every gold citation is visible", () =>
     assert.equal(Boolean(expected), ids.length > 0);
     assert.equal(new Set(ids).size, ids.length);
     for (const id of ids) {
-      const matches = sources.filter((s) => s.id === id && s.orderId === scope.orderId &&
-        s.id !== omit && Date.parse(s.at) <= Date.parse(asOf));
+      const matches = sources.filter(
+        (s) =>
+          s.id === id &&
+          s.orderId === scope.orderId &&
+          s.id !== omit &&
+          Date.parse(s.at) <= Date.parse(asOf),
+      );
       assert.equal(matches.length, 1, key);
     }
   }
@@ -23,10 +28,19 @@ test("the invoice holdout is disjoint and every gold citation is visible", () =>
 
 test("reordering inputs preserves the trace and the runner withholds all labels", () => {
   const report = evaluateInvoices((request) => {
-    assert.deepEqual(Object.keys(request).sort(),
-      ["asOf", "mode", "omit", "query", "scope", "sources"]);
+    assert.deepEqual(Object.keys(request).sort(), [
+      "asOf",
+      "mode",
+      "omit",
+      "query",
+      "scope",
+      "sources",
+    ]);
     const trace = investigateInvoice(request);
-    assert.deepEqual(investigateInvoice({ ...request, sources: request.sources.toReversed() }), trace);
+    assert.deepEqual(
+      investigateInvoice({ ...request, sources: request.sources.toReversed() }),
+      trace,
+    );
     return trace;
   });
   assert.equal(report.orders, 28);
@@ -46,9 +60,17 @@ test("reordering inputs preserves the trace and the runner withholds all labels"
 test("bad findings, extra citations and blanket abstention cannot pass as correct", () => {
   const changed = [
     (trace) => ({ ...trace, answer: "Paid." }),
-    (trace) => ({ ...trace, citations: [...trace.citations, trace.citations[0]] }),
+    (trace) => ({
+      ...trace,
+      citations: [...trace.citations, trace.citations[0]],
+    }),
     (trace) => ({ ...trace, ranked: [] }),
-    (trace) => ({ ...trace, status: "insufficient", answer: "Insufficient evidence.", citations: [] }),
+    (trace) => ({
+      ...trace,
+      status: "insufficient",
+      answer: "Insufficient evidence.",
+      citations: [],
+    }),
   ];
   for (const mutate of changed) {
     const report = evaluateInvoices((request) => {
